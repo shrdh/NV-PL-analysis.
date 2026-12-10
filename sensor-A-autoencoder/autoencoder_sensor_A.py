@@ -1,6 +1,4 @@
-"""Sensor A autoencoder:
-
-"""
+"""Evaluate the saved Sensor A seed-8 autoencoder, or explicitly train a new model."""
 import argparse
 import json
 import pickle
@@ -152,7 +150,7 @@ class Autoencoder(Model):
         return config
 
 
-def plot_modes(autoencoder, inputs, headers, output, input_basis):
+def plot_modes(autoencoder, inputs, headers, output, input_basis, dpi=1200):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -181,7 +179,7 @@ def plot_modes(autoencoder, inputs, headers, output, input_basis):
         ax.tick_params(axis="x", labelsize=14)
         fig.tight_layout()
         for ext in ("png", "pdf"):
-            fig.savefig(output / f"Auto_de_correlated_mode_{i+1}.{ext}", dpi=1200)
+            fig.savefig(output / f"Auto_de_correlated_mode_{i+1}.{ext}", dpi=dpi)
         plt.close(fig)
     (output / "mode_settings.json").write_text(json.dumps({
         "input_basis": input_basis, "sample_count": len(spectra),
@@ -194,22 +192,38 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("results/sensor_A_autoencoder"))
-    parser.add_argument("--mode", choices=["train", "evaluate"], default="train")
+    parser.add_argument("--mode", choices=["train", "evaluate"], default="evaluate")
+    parser.add_argument("--artifacts", type=Path,
+                        help="Folder containing the three original seed-8 model/regression/scaling files.")
     parser.add_argument("--seed", type=int, default=8)
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--make-modes", action="store_true")
-    parser.add_argument("--plot-input", choices=["scaled", "unscaled"])
+    parser.add_argument("--plot-input", choices=["scaled", "unscaled"], default="unscaled",
+                        help="Original mode figures use unscaled spectra; scaled is an alternative analysis.")
+    parser.add_argument("--dpi", type=int, default=1200)
     args = parser.parse_args()
-    if args.make_modes and args.plot_input is None:
-        parser.error("Specify --plot-input scaled or unscaled to match the original plotting array.")
-    if args.epochs < 1 or args.batch_size < 1:
-        parser.error("Epochs and batch size must be positive.")
+    if args.epochs < 1 or args.batch_size < 1 or args.dpi < 1:
+        parser.error("Epochs, batch size and DPI must be positive.")
+    if args.mode == "train" and args.artifacts:
+        parser.error("--artifacts is for saved-model evaluation; omit it when training.")
+    if args.artifacts:
+        model_path = args.artifacts / "sensorA_autoencoder_seed8.keras"
+        regressor_path = args.artifacts / "sensorA_AE_regressor_seed8.pkl"
+        scaling_path = args.artifacts / "sensorA_AE_scaling_seed8.pkl"
+    else:
+        model_path = args.output / "autoencoder_sensor_A.keras"
+        regressor_path = args.output / "temperature_regressor.pkl"
+        scaling_path = args.output / "preprocessing.npz"
+    if args.mode == "evaluate":
+        for path in (model_path, regressor_path, scaling_path):
+            if not path.is_file():
+                parser.error(f"Missing saved artifact: {path}. Download the seed-8 files and use --artifacts FOLDER.")
 
     tf.keras.backend.clear_session()
     tf.keras.utils.set_random_seed(args.seed)
 
-    df = pd.read_csv(args.data)
+    df = pd.read_csv(args.data, nrows=190000)
     if df.shape[1] != 1341 or len(df) < 190000:
         raise ValueError("Expected full CSV with >=190000 rows and 1340 spectral features.")
     selected = df.iloc[10000:190000]
@@ -222,9 +236,6 @@ def main():
         X, y, selected.index.to_numpy(), test_size=0.20, shuffle=True, random_state=42
     )
     args.output.mkdir(parents=True, exist_ok=True)
-    model_path = args.output / "autoencoder_sensor_A.keras"
-    regressor_path = args.output / "temperature_regressor.pkl"
-    scaling_path = args.output / "preprocessing.npz"
     history_values = None
 
 
@@ -232,6 +243,10 @@ def main():
         if any(p.exists() for p in (model_path, regressor_path, scaling_path)):
             raise FileExistsError("Choose a new output folder to preserve existing trained artifacts.")
         train_min, train_max = np.min(X_train), np.max(X_train)
+    elif args.artifacts:
+        with scaling_path.open("rb") as handle:
+            scaling = pickle.load(handle)
+        train_min, train_max = scaling["train_min"], scaling["train_max"]
     else:
         with np.load(scaling_path, allow_pickle=False) as scaling:
             train_min, train_max = scaling["train_min"].item(), scaling["train_max"].item()
@@ -294,9 +309,21 @@ def main():
         pd.DataFrame({"source_row_index": indices, "temperature_K": target,
                       "prediction_K": predicted}).to_csv(args.output / f"{name}_predictions.csv", index=False)
     (args.output / "evaluation.json").write_text(json.dumps(metrics, indent=2))
+    (args.output / "evaluation_settings.json").write_text(json.dumps({
+        "mode": args.mode, "split_seed": 42,
+        "model_filename": model_path.name, "regressor_filename": regressor_path.name,
+        "scaling_filename": scaling_path.name, "n_train": len(X_train), "n_test": len(X_test),
+        "temperature_prediction_input": "global training min-max scaled spectra",
+        "plot_input": args.plot_input if args.make_modes else None,
+        "published_model_seed": 8 if args.artifacts else None,
+        "training_seed": args.seed if args.mode == "train" else None,
+    }, indent=2))
     if args.make_modes:
-        plotting_inputs = X_train_scaled if args.plot_input == "scaled" else X_train
-        plot_modes(autoencoder, plotting_inputs, headers, args.output, args.plot_input)
+        if args.plot_input == "unscaled":
+            plotting_inputs = selected.loc[index_train[:1000]].iloc[:, 1:].to_numpy(dtype=np.float64)
+        else:
+            plotting_inputs = X_train_scaled[:1000]
+        plot_modes(autoencoder, plotting_inputs, headers, args.output, args.plot_input, args.dpi)
     print(f"Saved outputs: {args.output.resolve()}")
 
 
