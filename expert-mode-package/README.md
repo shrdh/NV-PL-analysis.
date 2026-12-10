@@ -32,19 +32,7 @@ not verify physical wavelength correspondence: matching column order and spectra
 coverage must be checked independently. Normalized profiles with an added offset
 must not be described as unchanged centered cross-products.
 
-## Input and use
 
-Provide two CSV files with corresponding rows in the same order. Matching row
-counts are checked, but do not prove that observations are aligned; verify their
-identifiers upstream. The original row selection and column exclusions are
-preserved as script defaults. Numerical row bounds are not repeated here.
-
-The spectral CSV has three leading non-spectral columns under the original
-selection; remaining columns contain spectral values in the original order. The feature CSV
-has one leading excluded column and must retain `amplitude`, `width`,
-`peak_center`, `debye_waller`, and `kl_divergence` columns. Use `--help` to adapt
-selection to a different layout. Do not apply the default selection twice to an
-already prepared subset.
 
 Use Python 3.9 with the supplied analysis-environment dependencies:
 
