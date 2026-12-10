@@ -6,8 +6,7 @@ analysis calculations and the corresponding manuscript clarifications discussed
 by the authors. 
 
 The package contains only `README.md`, `lda_sensor_A.py` and `requirements.txt`.
-Experimental data and saved model weights are not included. No commented-out
-alternative implementation is included.
+Experimental data and saved model weights are not included.
 
 ## Prediction workflow
 
