@@ -1,6 +1,6 @@
-"""Evaluate the saved Sensor A CNN and optionally reproduce its mode plots.
+"""Evaluate the Sensor A CNN 
 
-No model training is performed. See README.md for the paper-to-code mapping.
+No model training is performed. See README.md 
 """
 
 import argparse
@@ -166,8 +166,7 @@ def main():
     (args.output / "model_architecture.json").write_text(model.to_json())
     (args.output / "evaluation.json").write_text(json.dumps(metadata, indent=2))
 
-    # 6. Figure 3: reproduce the author's FLATTEN-layer mode construction.
-    # This is not the final hidden Dense layer or scalar output layer.
+    # 6. Figure 3: 
     if args.make_modes:
         import matplotlib
         matplotlib.use("Agg")

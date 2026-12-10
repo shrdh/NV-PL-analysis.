@@ -3,11 +3,10 @@
 Code for the analysis accompanying *15 mK-Level Accuracy in All-Optical NV Diamond
 Thermometry via Interpretable Deep Learning*. This release follows the original
 analysis calculations and the corresponding manuscript clarifications discussed
-by the authors. Agreement with the final revised manuscript has not been checked.
+by the authors. 
 
 The package contains only `README.md`, `autoencoder_sensor_A.py` and `requirements.txt`.
-Experimental data and saved model weights are not included. No commented-out
-alternative implementation is included.
+Experimental data and saved model weights are not included. 
 
 ## Prediction workflow
 
@@ -50,7 +49,7 @@ Use a separate output directory for each run to preserve existing results.
 
 Pearson correlations are computed between wavelengths and five latent activations for the first 1,000 training spectra. PCA of the five correlation profiles produces three displayed directions; the first is sign-reversed. Zero-variance correlations are set to zero as in the supplied code. These are correlation profiles, not centered cross-product xMoDs. The original encoder-input scaling has not yet been confirmed.
 
-Axes read exactly **Wavelength (nm)** and **Significance (au)**. Here au means
+Axes read exactly Wavelength (nm) and Significance (au). Here au means
 arbitrary units; the label does not denote a statistical significance test.
 PCA/SVD signs are arbitrary. The first few direction shapes can also be sensitive
 to the fitted model, preprocessing and numerical solver; exact reproduction of
@@ -76,10 +75,4 @@ the same calculation.
 
 For Sensors B and C, adapt the input-data selection, preprocessing configuration,
 feature dimensions, fitted model and architecture checks where appropriate. Use
-each sensor's own training statistics and a distinct output folder. Changing the
-filename alone does not reproduce the other sensors' analyses.
-
-The collection has not been rerun end-to-end on every experimental dataset.
-Changes in this release were checked using focused synthetic calculations and
-Python syntax checks. No manuscript revisions or GitHub uploads are performed
-by these scripts.
+each sensor's own training statistics and a distinct output folder. 

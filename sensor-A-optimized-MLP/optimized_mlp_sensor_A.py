@@ -1,4 +1,4 @@
-"""Sensor A saved sigmoid MLP evaluation and original uncentered mode calculation."""
+"""Sensor A optimized sigmoid MLP evaluation and original uncentered mode calculation."""
 
 import argparse
 import json

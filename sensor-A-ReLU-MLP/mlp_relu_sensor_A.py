@@ -1,6 +1,6 @@
-"""Sensor A saved ReLU MLP: evaluation and final-hidden-layer xMoD plots.
+"""Sensor A  ReLU MLP: evaluation 
 
-No neural-network training. External model and prepared spectral CSV required.
+
 """
 
 import argparse

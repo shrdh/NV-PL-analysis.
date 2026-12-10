@@ -16,12 +16,6 @@ It evaluates an existing trained model; it does not train or tune a CNN.
 | Table 1 | Compute temperature RMSE in Kelvin on held-out spectra |
 | Sections 1.1/1.2; CNN row of Figure 3 | Construct modes from Flatten activations and standardized training spectra, apply PCA, plot three directions |
 
-**Manuscript clarification:** the supplied figure-generation code extracts the
-Flatten layer, not the final hidden Dense layer or scalar output. It therefore
-does not match the manuscript's description of CNN modes as coming from the
-"final layer of neurons." This release preserves the actual supplied analysis.
-The CNN figure description should identify the Flatten layer and standardized
-spectral basis. No silent layer substitution is performed.
 
 Suggested CNN-specific caption wording:
 
@@ -97,8 +91,8 @@ CNN; only the separate visualization PCA is fitted when `--make-modes` is used.
 - Celsius targets are converted to Kelvin by adding 273.15; no target scaling.
 - Prediction batch size defaults to 256; this is not a claimed training setting.
 
-The author reported a loaded-model testing RMSE of **0.446467 K**, rounding to
-Table 1's **0.45 K** for Sensor A. This is an author-reported verification result,
+The author reported a loaded-model testing RMSE of 0.446467 K, rounding to
+Table 1's 0.45 K for Sensor A. This is an author-reported verification result,
 not an experimental run newly performed with this release. Table 1 also reports
 0.44 K training RMSE; use `--evaluate-train` to compute the actual loaded-model
 training result. Computed errors are never replaced with these reference values.
@@ -153,9 +147,4 @@ the same directory overwrites files with matching names.
 
 Use each sensor's own trained model, original preprocessing, input format, row
 selection and wavelength order. Change the Sensor A metadata/output label and
-architecture checks when adapting the code to a different model. The fixed
-1340-feature and parameter-count checks intentionally identify this Sensor A
-model. A change of filename alone does not reproduce another sensor's analysis.
-
-This package does not include the training procedure, the other sensors' models,
-or the paper's complete figures. No software reuse license is bundled.
+architecture checks when adapting the code to a different model. 

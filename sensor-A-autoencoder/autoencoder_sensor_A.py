@@ -1,7 +1,5 @@
-"""Sensor A autoencoder: Sections 3.1 and 3.5.1, Figure 7(a).
+"""Sensor A autoencoder:
 
-Train the supplied reconstruction model and affine temperature regression, or
-reload this script's saved artifacts. Data are supplied separately.
 """
 import argparse
 import json

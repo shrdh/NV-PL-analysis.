@@ -5,9 +5,7 @@ Code accompanying the Sensor A principal component regression analysis in
 Deep Learning*.
 
 This package contains only `README.md`, `pca_sensor_A.py`, and `requirements.txt`.
-Experimental data and pretrained models are not included. The analysis uses the
-Sensor A settings supplied by the authors; its original internal data-folder name
-was "Sensor2". This package uses the manuscript name, Sensor A.
+Experimental data and pretrained models are not included. 
 
 ## Method and connection to the paper
 
@@ -41,11 +39,6 @@ Supply a comma-separated file with a header row:
 - The Sensor A analysis uses 1,340 spectral features. The script reads the feature
   count from the input file rather than hard-coding it.
 
-The original input was named `demeaned_data_matrix_first_cycle_week1`. The script
-starts from this prepared spectral matrix and does not implement its upstream
-demeaning/background correction. Such upstream processing is not verified here;
-the input should not be assumed to be unprocessed raw spectra. No dataset or
-public dataset link is supplied by this code-only package.
 
 ## Install and run
 

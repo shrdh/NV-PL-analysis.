@@ -1,18 +1,9 @@
 """Sensor A: principal component regression and normalized PCA modes.
 
-Manuscript: Sections 3.1, 3.3 and 3.3.1 (regression); Sections 1.1 and 1.2
-and Figure 3 (mode interpretation). For PCA, principal directions give the
-xMoD shapes up to a component-dependent scale. Plots retain the original
-unit-length principal directions; they are not raw cross-covariance amplitudes.
-
-Example:
-    python pca_sensor_A.py --data sensor_A_spectra.csv
 
 Input: CSV with temperature in degrees Celsius in the first column and
 spectral features in the remaining columns, whose headers are wavelengths in nm.
 
-Reading order: follow numbered Steps 1-8 in main(). See README.md for the
-input format, manuscript references and instructions for other input datasets.
 """
 
 import argparse

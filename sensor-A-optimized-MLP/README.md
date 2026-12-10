@@ -1,77 +1,120 @@
-# Sensor A: saved optimized MLP evaluation
+# Sensor A: Optimized MLP Evaluation
 
-Code for the analysis accompanying *15 mK-Level Accuracy in All-Optical NV Diamond
-Thermometry via Interpretable Deep Learning*. This release follows the original
-analysis calculations and the corresponding manuscript clarifications discussed
-by the authors. Agreement with the final revised manuscript has not been checked.
+Code accompanying *15 mK-Level Accuracy in All-Optical NV Diamond Thermometry via Interpretable Deep Learning*.
 
-The package contains only `README.md`, `optimized_mlp_sensor_A.py` and `requirements.txt`.
-Experimental data and saved model weights are not included. No commented-out
-alternative implementation is included.
+This package evaluates a saved optimized MLP and optionally generates mode figures using the supplied original plotting calculation. 
+
+The package contains:
+
+- `README.md`
+- `optimized_mlp_sensor_A.py`
+- `requirements.txt`
+
+Experimental data and saved model weights are not included.
+
+## Model architecture
+
+The model accepts 1,340 spectral features and predicts one scaled temperature value.
+
+| Layer | Number of units | Activation |
+| --- | ---: | --- |
+| Input | 1340 | — |
+| Hidden Dense 1 | 1000 | Sigmoid |
+| Hidden Dense 2 | 500 | Sigmoid |
+| Hidden Dense 3 | 250 | Sigmoid |
+| Hidden Dense 4 | 150 | Sigmoid |
+| Hidden Dense 5 | 75 | Sigmoid |
+| Hidden Dense 6 | 64 | Sigmoid |
+| Output Dense | 1 | Linear |
+
+All Dense layers include biases.
+
+- Hidden layers: 6
+- Network parameters: 2,020,654, excluding optimizer-state variables
+- Input shape: `(samples, 1340)`
+- Output shape: `(samples, 1)`
+
+Predicted temperatures are inverse-transformed from the scaled target space to Kelvin. The final 64-unit hidden layer supplies the activations used for mode visualization.
+
+The script loads an existing trained model; it does not retrain the network.
 
 ## Prediction workflow
 
-Training-only feature-wise min–max scaling is applied to spectra and temperature. The saved model has six sigmoid hidden layers and a linear output. Predictions are inverse-transformed to Kelvin.
+Training-only feature-wise min–max scaling is applied to the spectra and temperature targets. The same fitted transformations are applied to the test set.
 
-The outer split is 80% training and 20% testing, shuffled with split seed 42.
-RMSE is calculated from actual predictions in Kelvin. Reported manuscript errors
-are not substituted for calculated values.
+The training/test split is 80%/20%, with shuffling enabled and split seed 42.
+
+Predictions are inverse-transformed to Kelvin before calculating RMSE. Errors are computed from actual predictions; manuscript values are not substituted for calculated results.
 
 ## Inputs and data selection
 
-Provide the original full prepared CSV: the first column contains Celsius
-temperatures and subsequent columns contain spectral values with wavelength
-headers in nm. The script converts temperatures to Kelvin. Upstream preparation
-of the demeaned spectral matrix is not implemented here.
+Provide the original prepared CSV:
 
-Dataset-specific row selection and any observation exclusion are retained in the
-Python configuration. Inspect those settings before using a different dataset.
-The input must not be pre-sliced unless the configuration is adapted accordingly.
-Saved-model evaluation requires the same data selection, feature order, training
-split and preprocessing used to fit that model. The numeric row range is kept in
-the code rather than repeated here. Selection is not silently replaced by use of
-the entire CSV.
+- First column: temperature in Celsius.
+- Remaining columns: spectral values with wavelength headers in nm.
+
+The script converts temperatures to Kelvin. Upstream preparation of the demeaned spectral matrix is not implemented here.
+
+Dataset-specific row selection and observation exclusion remain in the Python configuration. Inspect these settings before using a different dataset. If the input is already restricted to the analysis subset, adapt the selection settings accordingly.
+
+Saved-model evaluation requires the same observations, feature order, training split and preprocessing used for the original model.
 
 ## Installation and execution
 
-Use Python 3.9 and the versions in `requirements.txt`, based on the supplied
-analysis environment. These do not guarantee identical numerical results on
-all hardware.
+Use Python 3.9 and the versions listed in `requirements.txt`, based on the supplied analysis environment. Identical numerical results across different hardware are not guaranteed.
 
 ```bash
 python -m pip install -r requirements.txt
 python optimized_mlp_sensor_A.py --data sensor_A_spectra.csv --model saved_model.keras
 ```
 
-Supply the real paths for the external inputs. Run `--help` for available options.
-Use a separate output directory for each run to preserve existing results.
+Replace the example paths with the actual external files.
+
+To inspect available options:
+
+```bash
+python optimized_mlp_sensor_A.py --help
+```
+
+Use a separate output directory for each run to preserve previous results.
 
 ## Mode figures
 
-The final 64 hidden activations are cross-multiplied with min–max-scaled training spectra WITHOUT subtracting the spectral mean. The resulting mode matrix is centered across its rows and decomposed by SVD to obtain six PCA directions. Three are plotted, with the second sign-reversed. This reproduces the original plotting formula; it is not the centered xMoD construction.
+The final 64 hidden activations are cross-multiplied with min–max-scaled training spectra without subtracting the spectral mean.
 
-Axes read exactly **Wavelength (nm)** and **Significance (au)**. Here au means
-arbitrary units; the label does not denote a statistical significance test.
-PCA/SVD signs are arbitrary. The first few direction shapes can also be sensitive
-to the fitted model, preprocessing and numerical solver; exact reproduction of
-existing manuscript images has not been established for every package.
+The resulting mode matrix is centered across its rows and decomposed using SVD to obtain six principal-component directions. The first three are plotted, with the second direction sign-reversed for display.
 
-Add `--make-modes` to the command to generate the figures. This loads the saved
-network and does not retrain it.
+This preserves the supplied original plotting formula. It differs from constructing centered xMoDs before decorrelation.
+
+Axes are labelled:
+
+- Wavelength (nm)
+- Significance (au)
+
+Here, “au” denotes arbitrary units, not statistical significance. PCA/SVD signs are arbitrary. Numerical details can vary with preprocessing, the fitted model and software environment.
+
+To generate mode figures:
+
+```bash
+python optimized_mlp_sensor_A.py --data sensor_A_spectra.csv --model saved_model.keras --make-modes
+```
+
+This loads the saved network and does not retrain it.
 
 ## Outputs and reuse
 
-Outputs include measured errors, predictions and model/mode artifacts as
-implemented in the script. Generated outputs may contain experimental information
-and are not part of this code-only distribution. Figure PDF and PNG outputs use
-the same calculation.
+Outputs include calculated errors, predictions, preprocessing artifacts, model configuration and, when requested, mode arrays and PNG/PDF figures.
 
-For Sensors B and C, adapt the input-data selection, preprocessing configuration,
-feature dimensions, fitted model and architecture checks where appropriate. Use
-each sensor's own training statistics and a distinct output folder. Changing the
-filename alone does not reproduce the other sensors' analyses.
+Generated outputs may contain experimental information and are not included in this code-only distribution.
 
-The collection has not been rerun end-to-end on every experimental dataset.
-Changes in this release were checked using focused synthetic calculations and
-Python syntax checks. No manuscript revisions or GitHub uploads are performed
-by these scripts.
+## Adapting the analysis to Sensors B and C
+
+For Sensors B and C, use the corresponding sensor's:
+
+- Prepared dataset and wavelength order.
+- Verified observation selection.
+- Trained model.
+- Training-derived preprocessing statistics.
+- Appropriate input dimensions and architecture checks.
+
+Use a distinct output directory for each sensor. Changing the filename alone does not reproduce another sensor's analysis.
