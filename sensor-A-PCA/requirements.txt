@@ -1,0 +1,9 @@
+# Versions used for code-package validation with Python 3.9.6.
+# These are not asserted to be the original paper's software versions.
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+matplotlib==3.9.4
+scipy==1.13.1
+joblib==1.4.2
+threadpoolctl==3.5.0

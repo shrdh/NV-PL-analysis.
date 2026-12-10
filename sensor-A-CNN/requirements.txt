@@ -1,0 +1,9 @@
+# Python 3.9.6; core versions reported with the verified saved-model evaluation.
+tensorflow==2.16.2
+# Keras version recorded in the supplied .keras archive.
+keras==3.8.0
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+# Plotting version checked in the local analysis environment.
+matplotlib==3.9.4

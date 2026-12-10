@@ -1,0 +1,9 @@
+# Python 3.9.6. Core versions from the author's saved-model evaluation.
+tensorflow==2.16.2
+keras==3.8.0
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+# SVD/plotting versions from the local analysis environment.
+scipy==1.13.1
+matplotlib==3.9.4
