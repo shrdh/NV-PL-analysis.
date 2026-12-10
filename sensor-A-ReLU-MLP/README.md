@@ -123,6 +123,3 @@ For Sensors B and C, use the corresponding sensor's:
 
 Use a distinct output directory for each sensor. Changing the filename alone does not reproduce another sensor's analysis.
 
-## Validation scope
-
-Code checks used focused synthetic calculations and Python syntax validation. The complete workflow has not been independently rerun for every experimental dataset, and exact reproduction of all manuscript figures has not been established.
