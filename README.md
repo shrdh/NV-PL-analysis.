@@ -24,4 +24,18 @@ Optimized MLP (folder `sensor-A-optimized-MLP`):
 python optimized_mlp_sensor_A.py --data sensor_A_spectra.csv --model sensor_A_optimized_mlp.keras --make-modes
 ```
 
-Replace the example data filename with your actual path. These commands load the saved networks without retraining. The release includes SHA256 checksums. Autoencoder artifacts are not included in this release.
+Replace the example data filename with your actual path. These commands load the saved networks without retraining. The release includes SHA256 checksums. The seed-8 autoencoder files are available in the separate release below.
+
+
+## Saved seed-8 autoencoder
+
+Download the network, temperature regressor and scaling file from the [Sensor A seed-8 autoencoder release](https://github.com/shrdh/NV-PL-analysis./releases/tag/sensor-a-autoencoder-seed8-v1). Place the three files together in `saved_sensorA_AE_seed8`.
+
+From `sensor-A-autoencoder`, run:
+
+```bash
+python -m pip install -r requirements.txt
+python autoencoder_sensor_A.py --data sensor_A_spectra.csv --artifacts saved_sensorA_AE_seed8 --make-modes
+```
+
+This loads the saved model without retraining. Temperature prediction uses scaled spectra; mode plotting defaults to the original unscaled-input calculation. The updated script completed an evaluation on the original CSV, giving training RMSE 1.076262 K and testing RMSE 1.076332 K and generating three PNG/PDF mode plots. See the autoencoder folder README for details. Experimental data are not included.
