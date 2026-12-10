@@ -123,3 +123,17 @@ For Sensors B and C, use the corresponding sensor's:
 
 Use a distinct output directory for each sensor. Changing the filename alone does not reproduce another sensor's analysis.
 
+
+
+## Download the trained Sensor A model
+
+Download [sensor_A_mlp_relu.keras](https://github.com/shrdh/NV-PL-analysis./releases/download/sensor-a-models-v1/sensor_A_mlp_relu.keras) from the [trained-model release](https://github.com/shrdh/NV-PL-analysis./releases/tag/sensor-a-models-v1). The original model contents and learned weights are unchanged. The file is a release attachment, separate from this code folder. Experimental data are not included.
+
+Place the model and original prepared CSV in this folder, then run:
+
+```bash
+python -m pip install -r requirements.txt
+python mlp_relu_sensor_A.py --data sensor_A_spectra.csv --model sensor_A_mlp_relu.keras --make-modes
+```
+
+Use the actual data path. The script loads the saved network without retraining and reconstructs preprocessing from the original training split, unless matching saved preprocessing is provided via `--preprocessing`. Preserve the original input order and selection settings. The release includes SHA256 checksums.
