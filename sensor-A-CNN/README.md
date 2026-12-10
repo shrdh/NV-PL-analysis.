@@ -1,4 +1,4 @@
-# Sensor A: saved CNN evaluation and mode visualization
+# Sensor A:  CNN evaluation and mode visualization
 
 Companion code for the Sensor A CNN analysis in *15 mK-Level Accuracy in
 All-Optical NV Diamond Thermometry via Interpretable Deep Learning*.
@@ -6,7 +6,6 @@ All-Optical NV Diamond Thermometry via Interpretable Deep Learning*.
 This code-only package contains three files: this README, `cnn_sensor_A.py`, and
 `requirements.txt`. Data, model weights, and saved preprocessing are not included.
 It evaluates an existing trained model; it does not train or tune a CNN.
-The original internal "Sensor2" folder corresponds to Sensor A in this workflow.
 
 ## Connection to the manuscript
 
@@ -61,28 +60,7 @@ layers use a bias. These settings were supplied from the loaded model and checke
 against its saved architecture metadata. Training epochs, optimizer settings,
 callbacks and training batch size are not inferred from this information.
 
-## Required external inputs
 
-1. The trained `.keras` model. The original filename is
-   `sensor2_ramp_up_model.keras`; a renamed copy is acceptable.
-2. The original full prepared spectral CSV, retaining its row order. The original
-   filename is `demeaned_data_matrix_first_cycle_week1` (no extension required).
-   Its first column contains Celsius temperatures; the remaining 1340 columns
-   are spectral intensities with wavelength headers in nm. The supplied headers
-   span approximately 613.1581-786.4136 nm. Do not substitute a nominal wavelength
-   grid or already-standardized spectra.
-3. Optionally, the original `sensor_A_cnn_preprocessing.npz`, containing `mean`,
-   `std`, and `feature_columns`. Without this file, the code reconstructs these
-   statistics from the original training split. This is valid only for the same
-   input contents, row order, selection and split used during model training.
-
-No download URL is supplied by this code-only release. Readers must obtain the
-external files to run it. The original model file is about 690 MB; publish it
-through an appropriate large-file archive and provide access alongside the code.
-An accessible script alone does not provide the saved weights or experimental data.
-
-The input is a prepared "demeaned" matrix. Upstream demeaning/background
-correction is not implemented or independently verified in this package.
 
 ## Installation and use
 
