@@ -1,2 +1,27 @@
 # NV-PL-analysis.
 Code for analyzing NV-diamond photoluminescence spectra for temperature prediction using PCA, LDA, CNN, MLP, optimized MLP, autoencoder, and expert-derived features.
+
+## Trained Sensor A models
+
+Download the saved CNN, ReLU MLP and optimized MLP models from the [Sensor A trained-model release](https://github.com/shrdh/NV-PL-analysis./releases/tag/sensor-a-models-v1). The model files are release attachments, separate from the code folders. Their learned weights are unchanged.
+
+Experimental data are not included. Use the original prepared CSV, wavelength order, observation selection and training-derived preprocessing. The scripts reconstruct preprocessing from the original training split unless matching saved preprocessing is supplied with `--preprocessing`.
+
+Place the matching model and your prepared CSV in its analysis folder. Run `python -m pip install -r requirements.txt` from that folder, followed by the relevant command:
+
+CNN (folder `sensor-A-CNN`):
+```bash
+python cnn_sensor_A.py --data sensor_A_spectra.csv --model sensor_A_cnn.keras --make-modes
+```
+
+ReLU MLP (folder `sensor-A-ReLU-MLP`):
+```bash
+python mlp_relu_sensor_A.py --data sensor_A_spectra.csv --model sensor_A_mlp_relu.keras --make-modes
+```
+
+Optimized MLP (folder `sensor-A-optimized-MLP`):
+```bash
+python optimized_mlp_sensor_A.py --data sensor_A_spectra.csv --model sensor_A_optimized_mlp.keras --make-modes
+```
+
+Replace the example data filename with your actual path. These commands load the saved networks without retraining. The release includes SHA256 checksums. Autoencoder artifacts are not included in this release.
