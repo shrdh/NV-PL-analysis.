@@ -55,7 +55,7 @@ Here au means arbitrary units, not statistical significance or measured intensit
 
 Outputs include raw cross-products, the actual SVD input, unflipped directions,
 sign-adjusted displayed modes, wavelengths, five figures and analysis settings.
-No commented-out alternative code is included. Tests use synthetic inputs;
+Tests use synthetic inputs;
 experimental figures have not been independently reproduced by this package.
 
 For Sensors B and C, provide their matching spectra and extracted expert features,
