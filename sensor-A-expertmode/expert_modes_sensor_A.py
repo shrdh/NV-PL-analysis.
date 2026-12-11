@@ -37,10 +37,14 @@ def main():
     parser.add_argument("--row-start", type=int, default=10000)
     parser.add_argument("--spectral-columns-to-skip", type=int, default=3)
     parser.add_argument("--feature-columns-to-skip", type=int, default=1)
+    parser.add_argument("--mode-points", type=int, default=1338,
+                        help="Number of leading profile points used before SVD; 1338 reproduces the Sensor A figure setting.")
     parser.add_argument("--dpi", type=int, default=1200)
     args = parser.parse_args()
     if min(args.row_start, args.spectral_columns_to_skip, args.feature_columns_to_skip) < 0 or args.dpi < 1:
         parser.error("Invalid row/column selection or DPI.")
+    if args.mode_points < 5:
+        parser.error("mode-points must be at least five.")
     spectra_df = pd.read_csv(args.spectra)
     features_df = pd.read_csv(args.features)
     if len(spectra_df) != len(features_df):
@@ -61,8 +65,9 @@ def main():
     profiles = construct_profiles(X, Z)
     normalized_profiles = normalize_profiles(profiles)
     common_length = min(len(wavelengths), normalized_profiles.shape[1])
-    if common_length < 5:
-        raise ValueError("At least five common wavelengths are required.")
+    if common_length < args.mode_points:
+        raise ValueError("Input has fewer points than --mode-points; verify the dataset and selection.")
+    common_length = args.mode_points
     if len(wavelengths) != normalized_profiles.shape[1]:
         print("Trimming to the common length as in the source; verify wavelength alignment.")
     wavelengths = wavelengths[:common_length]
@@ -78,9 +83,9 @@ def main():
     np.save(args.output / "Physics_svd_directions.npy", directions)
     np.save(args.output / "Physics_uncentered_modes.npy", displayed)
     np.save(args.output / "Physics_wavelengths_nm.npy", wavelengths)
-    for i, mode in enumerate(displayed):
+    for i, mode in enumerate(displayed[:3]):
         fig, ax = plt.subplots(figsize=(6, 3))
-        ax.plot(wavelengths, mode, lw=2)
+        ax.plot(wavelengths, mode, lw=1.5)
         ax.set_xlabel("Wavelength (nm)", fontsize=16)
         ax.set_ylabel("Significance (au)", fontsize=16)
         ax.set_yticks([])
@@ -99,6 +104,9 @@ def main():
                 "decomposition": "TruncatedSVD without centering the profile matrix",
                 "random_state": 0, "n_components": 5,
                 "display_signs": [1, -1, -1, 1, 1],
+                "plotted_modes": [1, 2, 3], "line_width": 1.5,
+                "mode_points": args.mode_points,
+                "wavelength_basis": "original separate reference headers; legacy manuscript labels",
                 "explained_variance_ratio": svd.explained_variance_ratio_.tolist()}
     (args.output / "mode_settings.json").write_text(json.dumps(settings, indent=2))
     print("Mode shape:", displayed.shape)
