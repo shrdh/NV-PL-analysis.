@@ -46,7 +46,7 @@ Evaluation of the saved model on the author's saved train/test arrays gave train
 
 ## Mode figures
 
-The original plotting snippet passes the first 1,000 **unscaled** training spectra to the encoder. The script follows that calculation by default, while temperature prediction continues to use scaled spectra. Unscaled spectra here means the prepared spectral values before global min–max normalization, not raw instrument readings.
+The original plotting snippet passes a subset of **unscaled** training spectra to the encoder. The script follows that calculation by default, while temperature prediction continues to use scaled spectra. Unscaled spectra here means the prepared spectral values before global min–max normalization, not raw instrument readings.
 
 Pearson correlations are calculated between each wavelength and each of the five latent activations. PCA across the five correlation profiles produces three directions. The first direction is sign-reversed for display. Zero-variance correlations are set to zero, matching the supplied plotting code. These are correlation-derived modes, not unnormalized centered cross-products.
 
